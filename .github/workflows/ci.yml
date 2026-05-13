@@ -1,0 +1,40 @@
+name: Github CI CD Pipeline
+on:
+  push:
+    branch: [main]
+  pull:
+    branch: [main]
+
+jobs: 
+  test:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Generating checkout
+      uses: actions/checkout@v4
+
+    - name: Setting up python 3.11
+      uses: actions/python:3.11-slim@v5
+
+    - name: Install pre-requisites
+      run: |
+        pip install --upgrade pip
+        pip install -r requirements
+
+    - name: Run tests
+      run: python -m test_app.python
+  
+  build-docker:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+    - name: Generating checkout
+      uses: actions/checkout@v4
+
+    - name: Running docker file
+      run: |
+        docker -d -p "5000:5000" --name test-container patient-api:v1
+        sleep 3
+        docker ps
+        docker stop test-container
+        docker rm test-container
+
